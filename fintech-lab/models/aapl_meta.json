@@ -1,0 +1,9 @@
+{
+  "ticker": "AAPL",
+  "features": [
+    "log_ret",
+    "ma_5",
+    "ma_20"
+  ],
+  "note": "RandomForest on daily returns and MAs"
+}

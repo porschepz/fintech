@@ -1,0 +1,44 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+  jupyter-lab:
+    build: .
+    container_name: jupyter-lab
+    ports:
+      - "8888:8888"   # JupyterLab
+      # - "8000:8000"   # FastAPI
+    volumes:
+      - ./workspace:/workspace
+      - ./models:/app/models
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LLM_PROVIDER=ollama
+      - TZ=Asia/Bangkok
+    depends_on:
+      - ollama
+    restart: unless-stopped
+  fastapi-app:
+    build: ./backend
+    container_name: fastapi-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+  streamlit-ui:
+    build: 
+      context: ./frontend  # ชี้ไปที่โฟลเดอร์ frontend
+    container_name: streamlit-ui
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./frontend:/app    # Mount เพื่อทำ Hot Reload แก้โค้ดแล้วหน้าเว็บเปลี่ยนเลย
+    restart: always
+volumes:
+  ollama_data:
